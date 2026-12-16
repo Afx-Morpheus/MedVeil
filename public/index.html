@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedVeil · Evidence portal</title>
+<link rel="icon" type="image/svg+xml" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<button id="theme" aria-label="Toggle theme" title="Toggle light and dark mode">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>
+</button>
+<div id="login">
+  <aside>
+    <canvas id="art" aria-hidden="true"></canvas>
+    <strong class="brand"><img src="/mark.svg" width="38" height="38" alt="">MedVeil</strong>
+    <div class="message">
+      <h1>Medical evidence,<br><em>privately shared.</em></h1>
+      <p>Share only what a claim requires. Verify every release.</p>
+    </div>
+  </aside>
+  <article>
+    <form id="auth">
+      <small><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6"/></svg> Evidence portal</small>
+      <h1 id="title">Welcome back</h1><p id="hint">Sign in to your MedVeil workspace.</p>
+      <label for="username">Username</label>
+      <div class="field"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-6 8-6t8 6"/></svg><input id="username" placeholder="Your username" autocomplete="username" required maxlength="32"></div>
+      <label for="password">Password</label>
+      <div class="field"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><input type="password" id="password" autocomplete="current-password" placeholder="Enter password" required maxlength="128"><button id="show" type="button">Show</button></div>
+      <div id="invitation" hidden><label for="token">Role invitation</label><div class="field"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 13a6 6 0 1 0-3-3l-8 8v3h4v-3h3v-3zM17 7h.1"/></svg><input type="password" id="token" placeholder="Paste your private link" autocomplete="off"></div></div>
+      <p id="error" role="alert"></p>
+      <button id="enter">Sign in</button>
+      <div class="or">or</div>
+      <button type="button" id="google"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285f4" d="M23 12.2q0-1-.2-2.2H12v4.4h6.2q-.4 2.1-2.3 3.5v2.9h3.7Q23 17.6 23 12.2"/>
+        <path fill="#34a853" d="M12 23.5q4.6 0 7.6-2.7l-3.7-2.9a7 7 0 0 1-10.4-3.6H1.7v3a11.6 11.6 0 0 0 10.3 6.2"/>
+        <path fill="#fbbc05" d="M5.5 14.3a7 7 0 0 1 0-4.6v-3H1.7a11.6 11.6 0 0 0 0 10.6z"/>
+        <path fill="#ea4335" d="M12 5.1q2.6 0 4.4 1.7l3.3-3.2A11.6 11.6 0 0 0 1.7 6.7l3.8 3A6.9 6.9 0 0 1 12 5.1"/>
+      </svg>Sign in with Google</button>
+      <div class="switch"><span id="prompt">New to MedVeil?</span> <button type="button" id="create">Create account</button></div>
+      <button type="button" id="quick" hidden>Continue with invitation &rarr;</button>
+    </form>
+  </article>
+</div>
+<div id="workspace" hidden>
+  <header><strong class="brand"><img src="/mark.svg" width="38" height="38" alt="">MedVeil</strong><span id="role"></span>
+    <button id="refresh"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg>Refresh</button><button id="logout"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></svg>Sign out</button>
+  </header>
+  <main>
+    <div class="intro"><canvas id="banner" aria-hidden="true"></canvas>
+      <div><small>Synthetic claim &nbsp; / &nbsp; CL-2048</small><h1>Evidence review</h1></div>
+      <select id="lab" aria-label="Institution"><option value="lab">Lumen Lab</option><option value="lab2">Beacon Lab</option></select>
+    </div>
+    <div id="stats"></div><div id="status" role="status">Connecting…</div>
+    <div class="grid">
+      <div>
+        <section data-roles="lab">
+          <small><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8"/></svg> Laboratory</small><h2 id="report">Source report</h2>
+          <div id="import"><label>Optional FHIR bundle<input type="file" accept=".json" id="bundle"></label></div>
+          <button data-action="issue">Sign report</button>
+          <div id="edit">
+            <select id="observation" aria-label="Observation"></select>
+            <input id="value" aria-label="Corrected value" placeholder="Corrected value"><button data-action="correct">Sign correction</button>
+          </div>
+          <details><summary>Signing keys</summary><button data-action="rotate">Rotate key</button>
+            <input id="keyId" placeholder="Retired key ID" aria-label="Retired key ID"><button data-action="revoke" class="secondary">Revoke retired key</button>
+          </details>
+        </section>
+        <section data-roles="payer">
+          <small><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/></svg> Insurer</small><h2>Request evidence</h2>
+          <select id="mode" aria-label="Disclosure policy"><option value="range">Hidden glucose · 100–150 mg/dL</option><option value="exact">Glucose and HbA1c · exact values</option></select>
+          <button data-action="request">Send request</button>
+        </section>
+        <section data-roles="payer patient hospital">
+          <small><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M8 3h8v5H8zM8 12h8M8 16h5"/></svg> Claim workflow</small><h2>Requests</h2>
+          <select id="request" aria-label="Request"></select><p id="scope"></p>
+          <div data-roles="patient"><button data-action="grant">Allow once · 15 min</button> <button class="secondary" data-action="withdraw">Withdraw</button></div>
+          <div data-roles="hospital"><button data-action="preview">Review proof</button> <button data-action="release" disabled>Release reviewed evidence</button></div>
+        </section>
+      </div>
+      <div>
+        <section data-roles="payer"><small><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l4-8h10l4 8v8H3zM3 12h6l1 3h4l1-3h6"/></svg> Insurer inbox</small><h2>Received evidence</h2><div id="receipts"></div></section>
+        <section>
+          <small><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6"/></svg> Verification</small><h2 id="outcome">Session details</h2>
+          <p id="summary"></p><details><summary>Technical details</summary><pre id="result">Select an action to inspect its result.</pre></details>
+          <div data-roles="auditor"><button data-action="audit">Verify history</button> <button class="secondary" data-action="trust">Trust registry</button></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
